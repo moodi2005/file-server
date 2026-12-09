@@ -22,22 +22,22 @@ export class SingleUpload extends UploadBase {
    * The server ref for the uploaded file, "<id>/<name>". This is the value to
    * persist; reflected so it round-trips through the attribute and forms.
    */
-  @property({ type: String, reflect: true }) file = "";
+  @property({ type: String, reflect: true }) value = "";
 
   private get displayName(): string {
-    const slash = this.file.indexOf("/");
-    if (slash === -1) return this.file;
+    const slash = this.value.indexOf("/");
+    if (slash === -1) return this.value;
     try {
-      return decodeURIComponent(this.file.slice(slash + 1));
+      return decodeURIComponent(this.value.slice(slash + 1));
     } catch {
-      return this.file.slice(slash + 1);
+      return this.value.slice(slash + 1);
     }
   }
 
   private get fileUrl(): string {
-    if (!this.file || !this.token) return "";
+    if (!this.value || !this.token) return "";
     const base = this.url.replace(/\/+$/, "");
-    return `${base}/f/${this.file}?token=${encodeURIComponent(this.token)}`;
+    return `${base}/f/${this.value}?token=${encodeURIComponent(this.token)}`;
   }
 
   protected handleFiles(files: File[]): void {
@@ -49,10 +49,10 @@ export class SingleUpload extends UploadBase {
     this.progress = 0;
     try {
       const [ref] = await this.send([file]);
-      this.file = ref;
+      this.value = ref;
       this.progress = 0;
-      this.emit("upload-success", { ref, name: this.displayName });
-      this.emitChange({ ref, name: this.displayName });
+      this.emit("upload-success", { ref, name: this.value });
+      this.emitChange({ ref, value: this.value });
     } catch (err) {
       this.setError(err);
     }
@@ -67,17 +67,17 @@ export class SingleUpload extends UploadBase {
 
   private removeFile(e: Event): void {
     e.stopPropagation();
-    this.file = "";
+    this.value = "";
     this.progress = 0;
     this.clearError();
     this.emit("file-removed", {});
-    this.emitChange({ ref: "", name: "" });
+    this.emitChange({ ref: "", value: "" });
   }
 
   private renderZoneText(): TemplateResult | string {
     if (this.progress > 0 && this.progress < 100) return `${this.progress}%`;
 
-    if (this.file) {
+    if (this.value) {
       return html`
         <button
           class="remove"
@@ -90,7 +90,6 @@ export class SingleUpload extends UploadBase {
         </button>
         <a
           class="file-link"
-          href=${this.fileUrl}
           target="_blank"
           rel="noopener"
           @click=${this.openFile}
@@ -133,7 +132,7 @@ export class SingleUpload extends UploadBase {
         @dragleave=${this.onDragLeave}
         @drop=${this.onDrop}
       >
-        <span class="zone-text ${this.file ? "filled" : ""}">
+        <span class="zone-text ${this.value ? "filled" : ""}">
           ${this.renderZoneText()}
         </span>
         <span class="button">${this.button}</span>

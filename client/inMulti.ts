@@ -51,7 +51,7 @@ export class MultiUpload extends UploadBase {
       this.progress = 0;
       const added = refs.map((ref) => ({ ref, name: this.nameOf(ref) }));
       this.emit("upload-success", { added, files: this.files });
-      this.emitChange({ files: this.files, added });
+      this.emitChange({ value: this.files, added });
     } catch (err) {
       this.setError(err);
     }
@@ -66,7 +66,7 @@ export class MultiUpload extends UploadBase {
   private removeFile(ref: string): void {
     this.files = this.files.filter((f) => f !== ref);
     this.emit("file-removed", { ref, files: this.files });
-    this.emitChange({ files: this.files });
+    this.emitChange({ value: this.files });
   }
 
   override render(): TemplateResult {
@@ -143,7 +143,6 @@ export class MultiUpload extends UploadBase {
                   </button>
                   <a
                     class="file-link"
-                    href=${this.urlOf(ref)}
                     target="_blank"
                     rel="noopener"
                     title=${this.nameOf(ref)}

@@ -22,18 +22,24 @@ export abstract class UploadBase extends LitElement {
 
   static override styles = css`
     :host {
-      /* Only the field HEIGHT tracks the Vaadin Lumo token, so the control
-         lines up on the same row as Lumo fields next to it. Custom properties
-         inherit through the shadow boundary, so inside a Vaadin app this
-         resolves to the live field height; the fallback is Lumo's default.
-         Everything else — radius, font size, colours — is this component's own
-         look, left as it was. */
+      /* Field HEIGHT and corner RADIUS track the Vaadin Lumo tokens, so the
+         control lines up and matches the roundness of Lumo fields next to it.
+         Custom properties inherit through the shadow boundary, so inside a
+         Vaadin app these resolve to the live tokens; the fallbacks apply
+         elsewhere. Font size and colours are this component's own look. */
       --fs-field-height: var(--lumo-size-m, 2.25rem);
-      --fs-radius: 8px;
+      --fs-radius: var(--lumo-border-radius-m, 4px);
       --fs-font-size: 14px;
       --fs-label-size: 14px;
 
+      /* Horizontal spacing inside the field (between the text and the button). */
       --fs-gap: 0.5rem;
+      /* Vertical spacing between the label, the field, and the messages below.
+         Kept tight so the label sits close to its control, like a Lumo field. */
+      --fs-label-gap: 0.25rem;
+      /* Cap on how wide the control may grow. "none" lets it fill its container
+         like a Vaadin field set to width 100%; set it to e.g. 22rem to cap. */
+      --fs-max-width: none;
       --fs-font: IRANSans, IRANYekan, Vazirmatn, system-ui, sans-serif;
       --fs-accent: #0c6ce9;
       --fs-accent-contrast: #ffffff;
@@ -47,25 +53,24 @@ export abstract class UploadBase extends LitElement {
       /* Persian, right-to-left. All internal layout uses logical properties so
          the direction flips cleanly from this one declaration. */
       direction: rtl;
-      display: inline-flex;
+      display: flex;
       flex-direction: column;
-      gap: var(--fs-gap);
+      gap: var(--fs-label-gap);
       font-family: var(--fs-font);
       font-size: var(--fs-font-size);
       color: var(--fs-fg);
       inline-size: 100%;
-      max-inline-size: 22rem;
+      max-inline-size: var(--fs-max-width);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :host {
-        --fs-bg: #16191d;
-        --fs-bg-subtle: #1e2228;
-        --fs-fg: #e8eaed;
-        --fs-muted: #9aa4b2;
-        --fs-border: #333a44;
-        --fs-danger: #f97066;
-      }
+    :host-context(.dark),
+    :host-context([data-theme="dark"]) {
+       --fs-bg: #16191d;
+       --fs-bg-subtle: #1e2228;
+       --fs-fg: #e8eaed;
+       --fs-muted: #9aa4b2;
+       --fs-border: #333a44;
+       --fs-danger: #f97066;
     }
 
     :host([hidden]) {
@@ -170,6 +175,10 @@ export abstract class UploadBase extends LitElement {
          plaintext lays each out by its own content so neither reverses. */
       unicode-bidi: plaintext;
       text-align: start;
+      /* pointer-events is inherited from a disabled host, which blocks all
+         clicks. Re-enable it here so a disabled field stays read-only but the
+         file can still be opened. The zone and the remove button stay blocked. */
+      pointer-events: auto;
     }
 
     .file-link:hover {
